@@ -22,13 +22,14 @@
       [8, 31, 'ITR for business without audit', 'Proprietors, firms, professionals'],
       [9, 15, 'Advance tax, 2nd instalment', 'Tax payable over ₹10,000'],
       [9, 30, 'Tax audit report and DIR-3 KYC', 'Audit cases, directors'],
-      [10, 30, 'AOC-4 and LLP Form 8', 'Companies, LLPs'],
+      [10, 30, 'LLP Form 8', 'LLPs'],
       [10, 31, 'ITR for audit cases; TDS return, July to September', 'Audit cases, deductors'],
-      [11, 29, 'MGT-7 annual return', 'Companies (AGM on 30 Sep)'],
       [11, 30, 'ITR for transfer pricing cases', 'International transactions'],
       [12, 15, 'Advance tax, 3rd instalment', 'Tax payable over ₹10,000'],
       [12, 31, 'GSTR-9 and GSTR-9C annual return', 'GST registered'],
+      [12, 31, 'AOC-4 for FY 2025-26 (extended)', 'Companies'],
       [1, 31, 'TDS return, October to December', 'Every deductor'],
+      [1, 31, 'MGT-7 / MGT-7A for FY 2025-26 (extended)', 'Companies'],
       [3, 15, 'Advance tax, 4th instalment', 'Tax payable over ₹10,000']
     ];
     const MONTHLY = [[7, 'TDS and TCS deposit', 'Every deductor'], [11, 'GSTR-1', 'Monthly GST filers'], [20, 'GSTR-3B', 'Monthly GST filers']];
