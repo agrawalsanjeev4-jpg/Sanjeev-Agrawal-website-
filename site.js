@@ -117,7 +117,7 @@
       const msg = 'Enquiry for Sanjeev Agrawal & Co.\nName: ' + f.get('name') + '\nMobile: ' + f.get('phone') +
         '\nService: ' + f.get('svc') + (f.get('msg') ? '\n\n' + f.get('msg') : '');
       txt.textContent = msg;
-      wa.href = 'https://wa.me/919000000000?text=' + encodeURIComponent(msg);
+      wa.href = 'https://wa.me/919039873316?text=' + encodeURIComponent(msg);
       out.hidden = false;
       out.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
     });
