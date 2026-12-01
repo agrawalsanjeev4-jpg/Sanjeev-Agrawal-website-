@@ -155,3 +155,14 @@ details p{color:var(--muted);margin:0 0 18px;max-width:68ch}
 .tip .ts{display:block;font-size:13px;opacity:.75}
 .hint{color:var(--muted)}
 @media(hover:none){.hint{display:none}}
+.links a{color:var(--ink);text-decoration:none;border-bottom:1px solid transparent}
+.links a::after{content:" \203A";color:var(--acc-ink);font-weight:700}
+.links a:hover{color:var(--acc-ink);border-bottom-color:currentColor}
+.gcat{padding-block:8px 24px}
+.gcat>h2{margin-top:24px;padding-bottom:10px;border-bottom:2px solid var(--ink)}
+.guide{padding:22px 0;border-bottom:1px solid var(--line);scroll-margin-top:110px}
+.guide h3{font-size:22px;margin-bottom:10px}
+.guide p{max-width:68ch}
+.guide .ticks{margin:0 0 14px}
+.gacts{display:flex;flex-wrap:wrap;gap:10px;margin:14px 0 0}
+.guide:target{background:var(--surface);border-left:4px solid var(--acc);padding-inline:18px;border-radius:4px}

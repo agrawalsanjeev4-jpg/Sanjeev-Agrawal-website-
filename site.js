@@ -24,7 +24,7 @@
       [7, 31, 'ITR-1 and ITR-2; TDS return, April to June', 'Salaried, investors, deductors'],
       [8, 31, 'ITR for business without audit', 'Proprietors, firms, professionals'],
       [9, 15, 'Advance tax, 2nd instalment', 'Tax payable over ₹10,000'],
-      [9, 30, 'Tax audit report and DIR-3 KYC', 'Audit cases, directors'],
+      [9, 30, 'Tax audit report', 'Audit cases'],
       [10, 30, 'LLP Form 8', 'LLPs'],
       [10, 31, 'ITR for audit cases; TDS return, July to September', 'Audit cases, deductors'],
       [11, 29, 'PAS-6 for April to September half-year', 'Unlisted public and non-small private companies'],
