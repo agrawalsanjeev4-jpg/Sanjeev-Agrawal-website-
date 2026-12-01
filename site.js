@@ -16,14 +16,18 @@
   if (svg) {
     const ANNUAL = [
       [5, 30, 'LLP Form 11 annual return', 'LLPs'],
+      [5, 30, 'PAS-6 for October to March half-year', 'Unlisted public and non-small private companies'],
       [5, 31, 'TDS return, January to March', 'Every deductor'],
       [6, 15, 'Advance tax, 1st instalment', 'Tax payable over ₹10,000'],
+      [6, 30, 'DPT-3 return of deposits', 'Companies'],
+      [7, 15, 'FLA annual return to RBI (FLAIR portal)', 'Entities with foreign investment'],
       [7, 31, 'ITR-1 and ITR-2; TDS return, April to June', 'Salaried, investors, deductors'],
       [8, 31, 'ITR for business without audit', 'Proprietors, firms, professionals'],
       [9, 15, 'Advance tax, 2nd instalment', 'Tax payable over ₹10,000'],
       [9, 30, 'Tax audit report and DIR-3 KYC', 'Audit cases, directors'],
       [10, 30, 'LLP Form 8', 'LLPs'],
       [10, 31, 'ITR for audit cases; TDS return, July to September', 'Audit cases, deductors'],
+      [11, 29, 'PAS-6 for April to September half-year', 'Unlisted public and non-small private companies'],
       [11, 30, 'ITR for transfer pricing cases', 'International transactions'],
       [12, 15, 'Advance tax, 3rd instalment', 'Tax payable over ₹10,000'],
       [12, 31, 'GSTR-9 and GSTR-9C annual return', 'GST registered'],
@@ -68,6 +72,66 @@
     const box = document.getElementById('scale');
     const MONTHS = ['Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec', 'Jan', 'Feb', 'Mar'];
     const nextAnnual = thisYear.filter(e => e.date >= today).sort((a, b) => a.date - b.date)[0];
+    const fmtY = d => d.toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' });
+    const status = d => d < today ? 'Passed' : inDays(d);
+    // Group annual events by date
+    const groups = [];
+    thisYear.slice().sort((a, b) => a.date - b.date).forEach(e => {
+      const g = groups.find(x => +x.date === +e.date);
+      if (g) g.items.push(e); else groups.push({ date: e.date, items: [e] });
+    });
+    // Everything due in a given month: monthly returns + annual events
+    const monthItems = i => {
+      const y = fy + (i >= 9 ? 1 : 0), m = (3 + i) % 12;
+      const prev = new Date(y, m - 1, 1).toLocaleDateString('en-IN', { month: 'long' });
+      const list = MONTHLY.map(([d, what, who]) => {
+        let date = new Date(y, m, d);
+        if (d === 7 && m === 3) date = new Date(y, 3, 30);
+        return { date, what: what + ' for ' + prev, who };
+      });
+      thisYear.forEach(e => { if (e.date.getMonth() === m && e.date.getFullYear() === y) list.push(e); });
+      return { title: new Date(y, m, 1).toLocaleDateString('en-IN', { month: 'long', year: 'numeric' }), list: list.sort((a, b) => a.date - b.date) };
+    };
+    const tip = document.createElement('div');
+    tip.className = 'tip'; tip.hidden = true; tip.setAttribute('role', 'tooltip');
+    box.appendChild(tip);
+    const row = (e, showDate) => {
+      const li = document.createElement('li');
+      const top = document.createElement('span'); top.className = 'tw';
+      top.textContent = (showDate ? fmt(e.date) + ' · ' : '') + e.what;
+      const sub = document.createElement('span'); sub.className = 'ts';
+      sub.textContent = e.who + ' · ' + status(e.date);
+      li.append(top, sub); return li;
+    };
+    const showTip = (key, x, y) => {
+      tip.textContent = '';
+      const h = document.createElement('b');
+      const ul = document.createElement('ul');
+      if (key[0] === 'g') {
+        const g = groups[+key.slice(1)];
+        h.textContent = fmtY(g.date);
+        g.items.forEach(e => ul.append(row(e, false)));
+      } else {
+        const mi = monthItems(+key.slice(1));
+        h.textContent = 'Due in ' + mi.title;
+        mi.list.forEach(e => ul.append(row(e, true)));
+      }
+      tip.append(h, ul);
+      tip.hidden = false;
+      const W = box.clientWidth, tw = tip.offsetWidth;
+      tip.style.left = Math.min(Math.max(x, tw / 2 + 4), W - tw / 2 - 4) + 'px';
+      tip.style.top = y + 'px';
+    };
+    const hideTip = () => { tip.hidden = true; current = null; };
+    let current = null, geo = {};
+    const target = ev => ev.target.closest && ev.target.closest('[data-k]');
+    svg.addEventListener('pointerover', ev => { const t = target(ev); if (t && t.dataset.k !== current) { current = t.dataset.k; showTip(current, geo[current][0], geo[current][1]); } });
+    svg.addEventListener('pointerleave', ev => { if (ev.pointerType === 'mouse') hideTip(); });
+    svg.addEventListener('click', ev => { const t = target(ev); if (t) { current = t.dataset.k; showTip(current, geo[current][0], geo[current][1]); } });
+    svg.addEventListener('focusin', ev => { const t = target(ev); if (t) { current = t.dataset.k; showTip(current, geo[current][0], geo[current][1]); } });
+    svg.addEventListener('focusout', hideTip);
+    document.addEventListener('pointerdown', ev => { if (!box.contains(ev.target)) hideTip(); });
+    document.addEventListener('keydown', ev => { if (ev.key === 'Escape') hideTip(); });
     let drawn = false;
     const draw = () => {
       const W = box.clientWidth, H = box.clientHeight;
@@ -76,29 +140,39 @@
       const X = d => L + (W - L - R) * ((d - fyS) / span);
       const xt = X(today);
       const narrow = W < 520;
+      geo = {};
       let s = `<rect x="${L}" y="${y0 - 5}" width="${W - L - R}" height="10" rx="5" fill="var(--line)"/>`;
       s += `<rect x="${L}" y="${y0 - 5}" width="${Math.max(0, xt - L)}" height="10" rx="5" fill="var(--muted)" opacity=".55"/>`;
+      for (let i = 0; i < 12; i++) {
+        const x1 = X(new Date(fy, 3 + i, 1)), x2 = X(new Date(fy, 4 + i, 1));
+        geo['m' + i] = [(x1 + x2) / 2, y0 - 16];
+        s += `<rect class="mo" data-k="m${i}" tabindex="0" aria-label="${MONTHS[i]}: what is due" x="${x1}" y="28" width="${x2 - x1}" height="${H - 28}"/>`;
+      }
       for (let i = 0; i <= 12; i++) {
         const x = X(new Date(fy, 3 + i, 1));
-        s += `<line x1="${x}" x2="${x}" y1="${y0 + 8}" y2="${y0 + 18}" stroke="var(--muted)" stroke-width="1.5"/>`;
+        s += `<line x1="${x}" x2="${x}" y1="${y0 + 8}" y2="${y0 + 18}" stroke="var(--muted)" stroke-width="1.5" pointer-events="none"/>`;
         if (i < 12) {
           const xm = X(new Date(fy, 3 + i, 15));
-          s += `<text x="${xm}" y="${y0 + 36}" text-anchor="middle" font-size="14" fill="var(--muted)">${narrow ? MONTHS[i][0] : MONTHS[i]}</text>`;
+          s += `<text x="${xm}" y="${y0 + 36}" text-anchor="middle" font-size="14" fill="var(--muted)" pointer-events="none">${narrow ? MONTHS[i][0] : MONTHS[i]}</text>`;
         }
       }
       const lab = 'Today, ' + fmt(today);
       const anchor = xt > W - 110 ? 'end' : xt < 110 ? 'start' : 'middle';
-      s += `<g id="ptr" style="--from:${(L - xt).toFixed(0)}px"><line x1="${xt}" x2="${xt}" y1="34" y2="${y0 + 14}" stroke="var(--acc)" stroke-width="3"/>`;
+      s += `<g id="ptr" pointer-events="none" style="--from:${(L - xt).toFixed(0)}px"><line x1="${xt}" x2="${xt}" y1="34" y2="${y0 + 14}" stroke="var(--acc)" stroke-width="3"/>`;
       s += `<path d="M${xt - 7} 26 L${xt + 7} 26 L${xt} 36 Z" fill="var(--acc)"/>`;
       s += `<text x="${xt}" y="18" text-anchor="${anchor}" font-size="14" font-weight="600" fill="var(--ink)">${lab}</text></g>`;
-      thisYear.forEach(e => {
-        const x = X(e.date), past = e.date < today, isNext = e === nextAnnual;
-        if (isNext) s += `<circle cx="${x}" cy="${y0}" r="10" fill="var(--acc)" stroke="var(--surface)" stroke-width="3"/>`;
-        else if (past) s += `<circle cx="${x}" cy="${y0}" r="6" fill="var(--muted)" stroke="var(--surface)" stroke-width="2"/>`;
-        else s += `<circle cx="${x}" cy="${y0}" r="7" fill="var(--surface)" stroke="var(--ink)" stroke-width="2.5"/>`;
+      groups.forEach((g, i) => {
+        const x = X(g.date), past = g.date < today, isNext = g.items.includes(nextAnnual);
+        geo['g' + i] = [x, y0 - 16];
+        let c;
+        if (isNext) c = `<circle class="v" cx="${x}" cy="${y0}" r="10" fill="var(--acc)" stroke="var(--surface)" stroke-width="3"/>`;
+        else if (past) c = `<circle class="v" cx="${x}" cy="${y0}" r="6" fill="var(--muted)" stroke="var(--surface)" stroke-width="2"/>`;
+        else c = `<circle class="v" cx="${x}" cy="${y0}" r="7" fill="var(--surface)" stroke="var(--ink)" stroke-width="2.5"/>`;
+        s += `<g class="ev" data-k="g${i}" tabindex="0" aria-label="${fmtY(g.date)}: ${g.items.map(e => e.what).join('; ')}"><circle cx="${x}" cy="${y0}" r="15" fill="transparent"/>${c}</g>`;
       });
       svg.innerHTML = s;
       if (drawn) { const p = svg.querySelector('#ptr'); if (p) p.style.animation = 'none'; }
+      if (current && geo[current]) showTip(current, geo[current][0], geo[current][1]); else hideTip();
       drawn = true;
     };
     const ro = new ResizeObserver(draw);
