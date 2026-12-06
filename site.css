@@ -166,3 +166,5 @@ details p{color:var(--muted);margin:0 0 18px;max-width:68ch}
 .guide .ticks{margin:0 0 14px}
 .gacts{display:flex;flex-wrap:wrap;gap:10px;margin:14px 0 0}
 .guide:target{background:var(--surface);border-left:4px solid var(--acc);padding-inline:18px;border-radius:4px}
+.mark-img{display:block;height:48px;width:auto;flex:none;background:#fff;border-radius:4px}
+@media(max-width:600px){.mark-img{height:42px}}
