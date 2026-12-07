@@ -201,4 +201,20 @@
       catch (err) { copy.textContent = 'Select the text above to copy'; }
     });
   }
+
+  // Language toggle and printable checklist (Govt TDS page)
+  const lt = document.querySelector('[data-langtoggle]');
+  if (lt) {
+    const root = document.documentElement;
+    const set = l => { root.dataset.lang = l; try { localStorage.setItem('govtLang', l); } catch (e) {} };
+    let saved = 'en'; try { saved = localStorage.getItem('govtLang') || 'en'; } catch (e) {}
+    if (saved === 'hi') root.dataset.lang = 'hi';
+    lt.addEventListener('click', () => set(root.dataset.lang === 'hi' ? 'en' : 'hi'));
+    document.querySelectorAll('.print-ck').forEach(b => b.addEventListener('click', () => {
+      root.classList.add('pc');
+      try { window.print(); } catch (e) {}
+      setTimeout(() => root.classList.remove('pc'), 500);
+    }));
+    window.addEventListener('afterprint', () => root.classList.remove('pc'));
+  }
 }
