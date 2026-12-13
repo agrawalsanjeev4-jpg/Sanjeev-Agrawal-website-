@@ -179,26 +179,46 @@
     ro.observe(box);
   }
 
-  // Contact form
+  // Contact form: sends the enquiry to the Google Sheet receiver
+  const SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbwEKq7hA6LBQW-9G-cARRsfOFbs6uhL0vo0PPnCEDO5KX6G9TK4wrNRDL9pAD2Dl9uZ/exec';
   const form = document.getElementById('enq');
   if (form) {
-    const out = document.getElementById('enq-out');
-    const txt = document.getElementById('enq-text');
-    const wa = document.getElementById('enq-wa');
-    const copy = document.getElementById('enq-copy');
-    form.addEventListener('submit', e => {
+    const status = document.getElementById('f-status');
+    const done = document.getElementById('enq-done');
+    const send = document.getElementById('f-send');
+    const svc = document.getElementById('f-svc');
+    const msg = document.getElementById('f-msg');
+    let topic = '';
+    try { topic = new URLSearchParams(location.search).get('topic') || ''; } catch (e) {}
+    if (topic) {
+      topic = topic.slice(0, 150);
+      msg.value = 'Regarding: ' + topic;
+      const t = topic.toLowerCase();
+      const map = [['gst', 'GST'], ['tds', 'Income tax'], ['income', 'Income tax'], ['itr', 'Income tax'], ['audit', 'Audit and assurance'], ['fema', 'FEMA and RBI'], ['fdi', 'FEMA and RBI'], ['fla', 'FEMA and RBI'], ['company', 'Company and LLP law'], ['llp', 'Company and LLP law'], ['director', 'Company and LLP law'], ['share', 'Company and LLP law'], ['tally', 'Accounting and business setup'], ['payroll', 'Accounting and business setup']];
+      const hit = map.find(([k]) => t.includes(k));
+      if (hit) [...svc.options].forEach(o => { if (o.text === hit[1]) svc.value = o.value || o.text; });
+    }
+    document.getElementById('f-page').value = topic ? 'Contact page, topic: ' + topic : 'Contact page';
+    const say = (text, bad) => { status.textContent = text; status.classList.toggle('bad', !!bad); };
+    form.addEventListener('submit', async e => {
       e.preventDefault();
-      const f = new FormData(form);
-      const msg = 'Enquiry for Sanjeev Agrawal & Co.\nName: ' + f.get('name') + '\nMobile: ' + f.get('phone') +
-        '\nService: ' + f.get('svc') + (f.get('msg') ? '\n\n' + f.get('msg') : '');
-      txt.textContent = msg;
-      wa.href = 'https://wa.me/919039873316?text=' + encodeURIComponent(msg);
-      out.hidden = false;
-      out.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+      const name = form.elements['name'].value.trim(), mobile = form.elements['mobile'].value.trim();
+      if (!name) { say('Please enter your name.', true); form.elements['name'].focus(); return; }
+      if (!/^(\+?91[\s-]?)?[6-9]\d{9}$/.test(mobile.replace(/[\s-]/g, ''))) { say('Please enter a valid 10-digit mobile number.', true); form.elements['mobile'].focus(); return; }
+      if (SCRIPT_URL.indexOf('https://script.google.com/') !== 0) { say('The enquiry form is being set up. Please call +91 90398 73316 meanwhile.', true); return; }
+      send.disabled = true; send.textContent = 'Sending...'; say('');
+      try {
+        await fetch(SCRIPT_URL, { method: 'POST', mode: 'no-cors', body: new URLSearchParams(new FormData(form)) });
+        form.hidden = true; done.hidden = false;
+        done.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+      } catch (err) {
+        say('Could not send right now. Please check your internet connection, or call +91 90398 73316.', true);
+      } finally {
+        send.disabled = false; send.textContent = 'Send enquiry';
+      }
     });
-    copy.addEventListener('click', async () => {
-      try { await navigator.clipboard.writeText(txt.textContent); copy.textContent = 'Copied'; }
-      catch (err) { copy.textContent = 'Select the text above to copy'; }
+    document.getElementById('f-again').addEventListener('click', () => {
+      form.reset(); form.hidden = false; done.hidden = true; say('');
     });
   }
 

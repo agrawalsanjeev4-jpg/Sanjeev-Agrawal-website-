@@ -8,7 +8,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700;800&family=Noto+Sans+Devanagari:wght@400;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="site.css?v=10">
+<link rel="stylesheet" href="site.css?v=12">
 </head>
 <body>
 <header class="top">
@@ -34,17 +34,22 @@
   </div>
   <div class="panel">
    <h2>Send an enquiry</h2>
-   <form id="enq" class="form">
-    <label for="f-name">Your name</label><input id="f-name" name="name" required autocomplete="name">
-    <label for="f-phone">Mobile number</label><input id="f-phone" name="phone" type="tel" required autocomplete="tel" inputmode="tel">
-    <label for="f-svc">What do you need help with?</label><select id="f-svc" name="svc"><option>GST</option><option>Income tax</option><option>Audit and assurance</option><option>Company and LLP law</option><option>FEMA and RBI</option><option>Accounting and business setup</option><option>GST or income-tax notice</option><option>Something else</option></select>
-    <label for="f-msg">Message</label><textarea id="f-msg" name="msg" rows="4" placeholder="A few lines about your query"></textarea>
-    <button class="btn pri" type="submit">Prepare my message</button>
+   <p class="small">Your enquiry comes straight to our office. We will call you back at the time you choose.</p>
+   <form id="enq" class="form" novalidate>
+    <label for="f-name">Your name</label><input id="f-name" name="name" required maxlength="100" autocomplete="name">
+    <label for="f-phone">Mobile number</label><input id="f-phone" name="mobile" type="tel" required maxlength="16" autocomplete="tel" inputmode="tel" placeholder="10-digit mobile number">
+    <label for="f-svc">Service needed</label><select id="f-svc" name="service"><option>GST</option><option>Income tax</option><option>Audit and assurance</option><option>Company and LLP law</option><option>FEMA and RBI</option><option>Accounting and business setup</option><option>GST or income-tax notice</option><option>Something else</option></select>
+    <label for="f-time">Best time to call</label><select id="f-time" name="time"><option>Any time (10:30 am to 8 pm)</option><option>Morning (10:30 am to 1 pm)</option><option>Afternoon (1 pm to 5 pm)</option><option>Evening (5 pm to 8 pm)</option></select>
+    <label for="f-msg">Message <span class="opt">(optional)</span></label><textarea id="f-msg" name="message" rows="4" maxlength="2000" placeholder="A few lines about your query"></textarea>
+    <div class="hp" aria-hidden="true"><label for="f-web">Leave this empty</label><input id="f-web" name="website" tabindex="-1" autocomplete="off"></div>
+    <input type="hidden" name="page" id="f-page">
+    <button class="btn pri" type="submit" id="f-send">Send enquiry</button>
+    <p class="fstatus" id="f-status" role="status" aria-live="polite"></p>
    </form>
-   <div id="enq-out" class="out" hidden>
-    <p><b>Your message is ready.</b> Send it on WhatsApp, or copy it into an email.</p>
-    <pre id="enq-text"></pre>
-    <p class="btns"><a class="btn pri" id="enq-wa" href="#">Send on WhatsApp</a><button class="btn" type="button" id="enq-copy">Copy message</button></p>
+   <div id="enq-done" class="out" hidden>
+    <h3>Thank you, your enquiry has been sent.</h3>
+    <p>We have received your details and will call you back. For anything urgent, call <a href="tel:+919039873316" class="nw">+91 90398 73316</a>.</p>
+    <p><button class="btn" type="button" id="f-again">Send another enquiry</button></p>
    </div>
   </div>
  </div>
@@ -70,6 +75,6 @@
  </div>
  <div class="wrap fbase">&copy; <span class="yr">2026</span> SANJEEV AGRAWAL &amp; CO. All rights reserved.</div>
 </footer>
-<script src="site.js?v=10"></script>
+<script src="site.js?v=12"></script>
 </body>
 </html>

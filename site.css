@@ -206,3 +206,11 @@ html[data-lang=hi] .en{display:none!important}
  html.pc .ckgrid{grid-template-columns:1fr 1fr;gap:10px 24px}
  html.pc .ck li{padding:4px 0}
 }
+.hp{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden}
+.opt{color:var(--muted);font-weight:400}
+.fstatus{margin:8px 0 0;min-height:1.4em;font-size:15px}
+.fstatus.bad{color:#c0262d}
+#enq-done h3{font-size:20px}
+.ctain .btns{display:flex;flex-wrap:wrap;gap:12px}
+.ctab .btn:not(.dark){border-color:#111214;color:#111214}
+[hidden]{display:none!important}
