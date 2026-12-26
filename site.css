@@ -214,3 +214,11 @@ html[data-lang=hi] .en{display:none!important}
 .ctain .btns{display:flex;flex-wrap:wrap;gap:12px}
 .ctab .btn:not(.dark){border-color:#111214;color:#111214}
 [hidden]{display:none!important}
+.crumb{font-size:14px;color:#b9bcc2;margin:0 0 14px}
+.crumb a{color:#f2f2f3}
+.h3{font-size:20px}
+.stackf{grid-template-columns:minmax(0,1fr) minmax(0,1.6fr)}
+@media(max-width:420px){.stackf{grid-template-columns:minmax(0,1fr)}}
+.tn{margin:14px 0 0}
+.more-l a{font-weight:500}
+.prose h2+p{margin-top:0}
